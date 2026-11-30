@@ -58,7 +58,7 @@ describe("axiosInstance (session expiry)", () => {
     expect(window.location.href).toContain("/welcome")
   })
 
-  it("clears tokens and redirects to /welcome when refresh fails after 403", async () => {
+  it("clears tokens and redirects to /welcome when refresh fails for an expired token", async () => {
     vi.resetModules()
     const mock = makeAxiosMock()
     vi.doMock("axios", () => ({ default: mock.axios }))
@@ -73,7 +73,7 @@ describe("axiosInstance (session expiry)", () => {
     const rejected = mock.getResponseRejected()
     await expect(
       rejected?.({
-        response: { status: 403 },
+        response: { status: 403, data: { detail: "The token has expired" } },
         config: { headers: {} },
       })
     ).rejects.toThrow("refresh failed")
@@ -81,6 +81,28 @@ describe("axiosInstance (session expiry)", () => {
     expect(localStorage.getItem("accessToken")).toBeNull()
     expect(localStorage.getItem("refreshToken")).toBeNull()
     expect(window.location.href).toContain("/welcome")
+  })
+
+  it("does not refresh when 403 is a permissions error", async () => {
+    vi.resetModules()
+    const mock = makeAxiosMock()
+    vi.doMock("axios", () => ({ default: mock.axios }))
+
+    localStorage.setItem("accessToken", "valid")
+    localStorage.setItem("refreshToken", "valid-refresh")
+
+    await import("../../../src/frontend/src/api/axiosInstance")
+
+    const rejected = mock.getResponseRejected()
+    const permissionError = {
+      response: { status: 403, data: { detail: "You don't have enough permissions" } },
+      config: { headers: {} },
+    }
+
+    await expect(rejected?.(permissionError)).rejects.toBe(permissionError)
+    expect(mock.axios.post).not.toHaveBeenCalled()
+    expect(localStorage.getItem("accessToken")).toBe("valid")
+    expect(localStorage.getItem("refreshToken")).toBe("valid-refresh")
   })
 })
 

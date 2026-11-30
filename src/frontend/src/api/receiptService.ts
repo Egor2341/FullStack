@@ -19,15 +19,7 @@ class ReceiptService {
   }
 
   async addReceipt(file: FormData) {
-    try {
-      await axiosInstance.post(url, file, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      })
-    } catch (error) {
-      console.log(error)
-    }
+    await axiosInstance.post(url, file)
   }
 
   async getDownloadUrl(uuid: string): Promise<string> {

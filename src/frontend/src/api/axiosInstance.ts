@@ -26,12 +26,19 @@ axiosInstance.interceptors.response.use(
   (response: AxiosResponse) => response,
   async (error: AxiosError) => {
     const originalRequest = (error.config ?? {}) as (InternalAxiosRequestConfig & { _retry?: boolean })
+    const detail = (error.response?.data as { detail?: string } | undefined)?.detail
+    const isInvalidToken =
+      error.response?.status === 401 ||
+      (error.response?.status === 403 && (detail === "The token has expired" || detail === "Invalid token"))
 
-    if ((error.response?.status === 401 && !originalRequest._retry) || error.response?.status === 403) {
+    if (isInvalidToken && !originalRequest._retry) {
       originalRequest._retry = true
 
       try {
         const refreshToken = localStorage.getItem("refreshToken")
+        if (!refreshToken) {
+          throw new Error("Refresh token is missing")
+        }
         const response = await axios.post(`${API_URL}/auth/refresh`, { refresh_token: refreshToken })
 
         const accessToken = (response.data as { access_token: string }).access_token

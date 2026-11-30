@@ -67,6 +67,4 @@ async def search(
     current_user_uuid: str = Depends(get_user_from_token),
     session: AsyncSession = Depends(get_session),
 ):
-    return await incomes_repository.search_income(
-        title, year, month, current_user_uuid, session
-    )
+    return await incomes_repository.search_income(title, year, month, current_user_uuid, session)

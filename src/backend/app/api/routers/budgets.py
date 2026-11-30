@@ -34,6 +34,4 @@ async def search(
     current_user_uuid: str = Depends(get_user_from_token),
     session: AsyncSession = Depends(get_session),
 ):
-    return await budgets_repository.search_budgets(
-        session, current_user_uuid, type, year
-    )
+    return await budgets_repository.search_budgets(session, current_user_uuid, type, year)

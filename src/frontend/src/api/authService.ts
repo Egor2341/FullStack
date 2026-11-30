@@ -67,8 +67,8 @@ class AuthService {
 }
 
   logout(){
-    localStorage.setItem('accessToken', "");
-    localStorage.setItem('refreshToken', "");
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('refreshToken');
     window.location.href = "/welcome"
   }
 

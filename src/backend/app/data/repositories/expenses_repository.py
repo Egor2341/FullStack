@@ -1,5 +1,4 @@
 import datetime
-import uuid
 
 from sqlalchemy import select, update, delete
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -19,8 +18,12 @@ from models.statistics.search import SearchResultDto
 LIMIT = 7
 
 
-async def add_expense(session: AsyncSession, data: ItemResponseDto, user_uuid: uuid):
-    query = select(Category).filter_by(user_uuid=user_uuid, name=data.name)
+async def add_expense(session: AsyncSession, data: ItemResponseDto, user_uuid: str):
+    query = select(Category).filter_by(
+        user_uuid=user_uuid,
+        name=data.name,
+        type="expenses",
+    )
     result = await session.execute(query)
     category = result.scalar_one_or_none()
     if category is None:
@@ -44,13 +47,9 @@ async def add_expense(session: AsyncSession, data: ItemResponseDto, user_uuid: u
     return expense
 
 
-async def get_expenses(
-    session: AsyncSession, user_uuid: str, page: int, order: bool
-) -> ListItems:
+async def get_expenses(session: AsyncSession, user_uuid: str, page: int, order: bool) -> ListItems:
     stmt = select(Expense).filter_by(user_uuid=user_uuid)
-    stmt = (
-        stmt.order_by(Expense.value) if order else stmt.order_by(Expense.value.desc())
-    )
+    stmt = stmt.order_by(Expense.value) if order else stmt.order_by(Expense.value.desc())
     stmt = stmt.limit(LIMIT).offset(LIMIT * page)
     result = await session.execute(stmt)
     expenses = result.scalars().all()
@@ -70,15 +69,13 @@ async def get_categories(session: AsyncSession, user_uuid: str) -> Categories:
     return Categories(categories=list(dbdata.scalars().all()))
 
 
-async def edit_expense(session: AsyncSession, data: ItemResponseDto, user_uuid: uuid):
+async def edit_expense(session: AsyncSession, data: ItemResponseDto, user_uuid: str):
     await session.execute(
-        update(Expense)
-        .where(Expense.user_uuid == user_uuid, Expense.name == data.name)
-        .values(value=data.value)
+        update(Expense).where(Expense.user_uuid == user_uuid, Expense.name == data.name).values(value=data.value)
     )
 
 
-async def delete_expense(session: AsyncSession, name: str, user_uuid: uuid):
+async def delete_expense(session: AsyncSession, name: str, user_uuid: str):
     await session.execute(
         delete(Expense).where(
             Expense.user_uuid == user_uuid,
@@ -91,7 +88,7 @@ async def search_expense(
     title: str,
     year: int,
     month: str,
-    user_uuid: uuid,
+    user_uuid: str,
     session: AsyncSession,
 ):
     if month == "Все":
@@ -101,9 +98,7 @@ async def search_expense(
             year=year,
         )
     else:
-        query = select(Expense).filter_by(
-            user_uuid=user_uuid, name=title, year=year, month=month_to_int(month)
-        )
+        query = select(Expense).filter_by(user_uuid=user_uuid, name=title, year=year, month=month_to_int(month))
     result = await session.execute(query)
     expenses = result.scalars().all()
 

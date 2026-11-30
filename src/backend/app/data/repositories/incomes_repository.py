@@ -1,5 +1,4 @@
 import datetime
-import uuid
 
 from sqlalchemy import select, update, delete
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -18,8 +17,12 @@ from models.statistics.search import SearchResultDto
 LIMIT = 7
 
 
-async def add_income(session: AsyncSession, data: ItemResponseDto, user_uuid: uuid):
-    query = select(Category).filter_by(user_uuid=user_uuid, name=data.name)
+async def add_income(session: AsyncSession, data: ItemResponseDto, user_uuid: str):
+    query = select(Category).filter_by(
+        user_uuid=user_uuid,
+        name=data.name,
+        type="incomes",
+    )
     result = await session.execute(query)
     category = result.scalar_one_or_none()
 
@@ -38,15 +41,9 @@ async def add_income(session: AsyncSession, data: ItemResponseDto, user_uuid: uu
     session.add(new_income)
 
 
-async def get_incomes(
-    session: AsyncSession, user_uuid: str, page: int, order_value: bool
-) -> ListItems:
+async def get_incomes(session: AsyncSession, user_uuid: str, page: int, order_value: bool) -> ListItems:
     stmt = select(Income).filter_by(user_uuid=user_uuid)
-    stmt = (
-        stmt.order_by(Income.value)
-        if order_value
-        else stmt.order_by(Income.value.desc())
-    )
+    stmt = stmt.order_by(Income.value) if order_value else stmt.order_by(Income.value.desc())
     stmt = stmt.limit(LIMIT).offset(LIMIT * page)
     result = await session.execute(stmt)
     incomes = result.scalars().all()
@@ -59,22 +56,18 @@ async def get_incomes(
 
 async def get_categories(session: AsyncSession, user_uuid: str) -> Categories:
     dbdata = await session.execute(
-        select(Category.name)
-        .order_by(Category.name)
-        .where(Category.user_uuid == user_uuid, Category.type == "incomes")
+        select(Category.name).order_by(Category.name).where(Category.user_uuid == user_uuid, Category.type == "incomes")
     )
     return Categories(categories=list(dbdata.scalars().all()))
 
 
-async def edit_income(session: AsyncSession, data: ItemResponseDto, user_uuid: uuid):
+async def edit_income(session: AsyncSession, data: ItemResponseDto, user_uuid: str):
     await session.execute(
-        update(Income)
-        .where(Income.user_uuid == user_uuid, Income.name == data.name)
-        .values(value=data.value)
+        update(Income).where(Income.user_uuid == user_uuid, Income.name == data.name).values(value=data.value)
     )
 
 
-async def delete_income(session: AsyncSession, name: str, user_uuid: uuid):
+async def delete_income(session: AsyncSession, name: str, user_uuid: str):
     await session.execute(
         delete(Income).where(
             Income.user_uuid == user_uuid,
@@ -87,7 +80,7 @@ async def search_income(
     title: str,
     year: int,
     month: str,
-    user_uuid: uuid,
+    user_uuid: str,
     session: AsyncSession,
 ):
     if month == "Все":
@@ -97,9 +90,7 @@ async def search_income(
             year=year,
         )
     else:
-        query = select(Income).filter_by(
-            user_uuid=user_uuid, name=title, year=year, month=month_to_int(month)
-        )
+        query = select(Income).filter_by(user_uuid=user_uuid, name=title, year=year, month=month_to_int(month))
     result = await session.execute(query)
     incomes = result.scalars().all()
 

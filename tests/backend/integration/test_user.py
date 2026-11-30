@@ -27,18 +27,16 @@ async def test_create_user(client):
 
 @pytest.mark.asyncio
 async def test_create_invalid_user(client):
-    response = await client.post(
-        "/auth/register", json={"email": "1231231", "password": "123123123"}
-    )
+    response = await client.post("/auth/register", json={"email": "1231231", "password": "123123123"})
     assert response.status_code == 422
 
 
 @pytest.mark.asyncio
 async def test_get_users(client):
+    create_response = await client.post("/auth/register", json=test_user_data)
+    assert create_response.status_code == 201
     token = create_test_token(["admin"])
-    response = await client.get(
-        "/admin/users", headers={"Authorization": f"Bearer {token}"}
-    )
+    response = await client.get("/admin/users", headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 200
     assert response.json() == [{"email": "test@example.com", "roles": ["user"]}]
 
@@ -57,6 +55,8 @@ async def test_add_admin(client):
 
 @pytest.mark.asyncio
 async def test_delete_admin(client):
+    create_response = await client.post("/auth/register", json=test_user_data)
+    assert create_response.status_code == 201
     token = create_test_token(["admin"])
     response = await client.post(
         "/admin/delete",

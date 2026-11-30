@@ -49,31 +49,39 @@ export const ReceiptsPage = () => {
     }
   }
 
-  const handleUpload = async () => {
-    if (!file) return
+  const handleUpload = async (): Promise<boolean> => {
+    if (!file) {
+      setErrorLabel("Выберите файл")
+      return false
+    }
 
     const formData = new FormData()
     formData.append("file", file)
 
     try {
+      setErrorLabel("")
       await receiptService.addReceipt(formData)
+      setCount((currentCount) => currentCount + 1)
+      setFile(null)
+      return true
     } catch (error) {
-      setError("Не удалось загрузить изображение")
+      setErrorLabel("Не удалось загрузить изображение")
       console.log("Error:", error)
+      return false
     }
   }
 
   const handleDelete = async (uuid: string) => {
     try {
       await receiptService.deleteReceipt(uuid)
-      setCount(count - 1)
+      setCount((currentCount) => Math.max(0, currentCount - 1))
     } catch (err) {
       setErrorLabel("Ошибка при попытке удалить")
       console.log("Error:", err)
     }
   }
 
-  const handleDownload = async (uuid: string) => {
+  const handleDownload = async (uuid: string, fileName: string) => {
     try {
       const imageUrl = await receiptService.getDownloadUrl(uuid)
       const fileResponse = await axios.get(imageUrl, {
@@ -86,13 +94,12 @@ export const ReceiptsPage = () => {
 
       const link = document.createElement("a")
       link.href = url
-      link.download = "image.jpg" // можно задать имя
+      link.download = fileName
       document.body.appendChild(link)
       link.click()
       link.remove()
 
       window.URL.revokeObjectURL(url)
-      setCount(count + 1)
     } catch (error) {
       setErrorLabel("Ошибка при попытке загрузить изображение")
       console.log("Error:", error)
@@ -115,7 +122,15 @@ export const ReceiptsPage = () => {
         <div className={styles.main}>
           <div className={styles.info}>
             <input type="file" accept="image/*" onChange={handleChange} />
-            <button onClick={() => handleUpload().then(() => update(page))}>Загрузить</button>
+            <button
+              onClick={async () => {
+                if (await handleUpload()) {
+                  await update(page)
+                }
+              }}
+            >
+              Загрузить
+            </button>
             <div className={styles.scroll}>
               {receipts.map((item, index) => (
                 <div key={index} className={styles.category}>
@@ -123,7 +138,7 @@ export const ReceiptsPage = () => {
                   <button
                     className={styles.category_button}
                     onClick={() =>
-                      handleDownload(item.uuid).then(() => {
+                      handleDownload(item.uuid, item.name).then(() => {
                         update(page)
                       })
                     }

@@ -70,8 +70,31 @@ async def test_create_expense_returns_422_when_category_does_not_exist(client, d
 
 
 @pytest.mark.asyncio
-async def test_get_expenses(client):
+async def test_create_expense_rejects_income_category(client, db_session):
+    await add_category(
+        db_session,
+        CategoryDto(name="Salary only", type="incomes"),
+        test_user["uuid"],
+    )
+    await db_session.commit()
     token = create_test_token(["user"])
+
+    response = await client.post(
+        "/expenses",
+        json={"name": "Salary only", "value": 100},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": "The category does not exist"}
+
+
+@pytest.mark.asyncio
+async def test_get_expenses(client, create_category):
+    token = create_test_token(["user"])
+    headers = {"Authorization": f"Bearer {token}"}
+    create_response = await client.post("/expenses", json=test_expense, headers=headers)
+    assert create_response.status_code == 201
     response = await client.get("/expenses", headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 200
 
@@ -82,12 +105,15 @@ async def test_get_expenses(client):
 
 
 @pytest.mark.asyncio
-async def test_search_expenses(client):
+async def test_search_expenses(client, create_category):
     token = create_test_token(["user"])
+    headers = {"Authorization": f"Bearer {token}"}
+    create_response = await client.post("/expenses", json=test_expense, headers=headers)
+    assert create_response.status_code == 201
     response = await client.get(
         "/expenses/search",
         params={"title": test_expense["name"], "year": 2026, "month": "Все"},
-        headers={"Authorization": f"Bearer {token}"},
+        headers=headers,
     )
     assert response.status_code == 200
     assert response.json()["value"] == "1200.05"

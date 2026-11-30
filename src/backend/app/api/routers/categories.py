@@ -39,9 +39,7 @@ async def get_one_type_categories(
     page: int = 0,
     order: bool = True,
 ):
-    return await category_repository.get_one_type_categories(
-        session, current_user_uuid, type, page, order
-    )
+    return await category_repository.get_one_type_categories(session, current_user_uuid, type, page, order)
 
 
 @router.post("", status_code=201)
@@ -57,10 +55,10 @@ async def new_category(
 @router.patch("", status_code=200)
 async def edit_category(
     data: EditDto,
-    _: Annotated[str, Depends(RoleChecker(allowed_roles=["user"]))],
+    current_user_uuid: Annotated[str, Depends(RoleChecker(allowed_roles=["user"]))],
     session: AsyncSession = Depends(get_session),
 ):
-    await category_repository.update_category(session, data)
+    await category_repository.update_category(session, data, current_user_uuid)
     await session.commit()
 
 

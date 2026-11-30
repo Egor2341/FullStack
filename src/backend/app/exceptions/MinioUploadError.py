@@ -1,2 +1,2 @@
 class MinioUploadError(Exception):
-    print("Minio upload error")
+    """Raised when a receipt cannot be uploaded to object storage."""

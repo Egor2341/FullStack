@@ -47,9 +47,7 @@ def upgrade() -> None:
         sa.Column("month", sa.String(length=16), nullable=False),
         sa.Column("year", sa.Integer(), nullable=False),
         sa.Column("value", sa.DECIMAL(precision=10, scale=2), nullable=False),
-        sa.ForeignKeyConstraint(
-            ["user_uuid"], ["users.uuid"], name=op.f("fk_budgets_user_uuid_users")
-        ),
+        sa.ForeignKeyConstraint(["user_uuid"], ["users.uuid"], name=op.f("fk_budgets_user_uuid_users")),
         sa.PrimaryKeyConstraint("uuid", name=op.f("pk_budgets")),
     )
     op.create_index(op.f("ix_budgets_uuid"), "budgets", ["uuid"], unique=False)
@@ -59,9 +57,7 @@ def upgrade() -> None:
         sa.Column("name", sa.String(length=64), nullable=False),
         sa.Column("type", sa.String(length=16), nullable=False),
         sa.Column("user_uuid", sa.String(), nullable=False),
-        sa.ForeignKeyConstraint(
-            ["user_uuid"], ["users.uuid"], name=op.f("fk_categories_user_uuid_users")
-        ),
+        sa.ForeignKeyConstraint(["user_uuid"], ["users.uuid"], name=op.f("fk_categories_user_uuid_users")),
         sa.PrimaryKeyConstraint("uuid", name=op.f("pk_categories")),
     )
     op.create_index(op.f("ix_categories_uuid"), "categories", ["uuid"], unique=False)
@@ -73,9 +69,7 @@ def upgrade() -> None:
         sa.Column("value", sa.DECIMAL(precision=10, scale=2), nullable=False),
         sa.Column("month", sa.Integer(), nullable=False),
         sa.Column("year", sa.Integer(), nullable=False),
-        sa.ForeignKeyConstraint(
-            ["user_uuid"], ["users.uuid"], name=op.f("fk_expenses_user_uuid_users")
-        ),
+        sa.ForeignKeyConstraint(["user_uuid"], ["users.uuid"], name=op.f("fk_expenses_user_uuid_users")),
         sa.PrimaryKeyConstraint("uuid", name=op.f("pk_expenses")),
     )
     op.create_index(op.f("ix_expenses_uuid"), "expenses", ["uuid"], unique=False)
@@ -87,9 +81,7 @@ def upgrade() -> None:
         sa.Column("value", sa.DECIMAL(precision=10, scale=2), nullable=False),
         sa.Column("month", sa.Integer(), nullable=False),
         sa.Column("year", sa.Integer(), nullable=False),
-        sa.ForeignKeyConstraint(
-            ["user_uuid"], ["users.uuid"], name=op.f("fk_incomes_user_uuid_users")
-        ),
+        sa.ForeignKeyConstraint(["user_uuid"], ["users.uuid"], name=op.f("fk_incomes_user_uuid_users")),
         sa.PrimaryKeyConstraint("uuid", name=op.f("pk_incomes")),
     )
     op.create_index(op.f("ix_incomes_uuid"), "incomes", ["uuid"], unique=False)
@@ -101,9 +93,7 @@ def upgrade() -> None:
         sa.Column("content_type", sa.String(length=128), nullable=False),
         sa.Column("user_uuid", sa.String(), nullable=False),
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
-        sa.ForeignKeyConstraint(
-            ["user_uuid"], ["users.uuid"], name=op.f("fk_receipts_user_uuid_users")
-        ),
+        sa.ForeignKeyConstraint(["user_uuid"], ["users.uuid"], name=op.f("fk_receipts_user_uuid_users")),
         sa.PrimaryKeyConstraint("uuid", name=op.f("pk_receipts")),
     )
     op.create_index(op.f("ix_receipts_uuid"), "receipts", ["uuid"], unique=False)
@@ -111,12 +101,8 @@ def upgrade() -> None:
         "user_roles",
         sa.Column("user_id", sa.String(), nullable=True),
         sa.Column("role_id", sa.String(), nullable=True),
-        sa.ForeignKeyConstraint(
-            ["role_id"], ["roles.uuid"], name=op.f("fk_user_roles_role_id_roles")
-        ),
-        sa.ForeignKeyConstraint(
-            ["user_id"], ["users.uuid"], name=op.f("fk_user_roles_user_id_users")
-        ),
+        sa.ForeignKeyConstraint(["role_id"], ["roles.uuid"], name=op.f("fk_user_roles_role_id_roles")),
+        sa.ForeignKeyConstraint(["user_id"], ["users.uuid"], name=op.f("fk_user_roles_user_id_users")),
     )
     # ### end Alembic commands ###
 

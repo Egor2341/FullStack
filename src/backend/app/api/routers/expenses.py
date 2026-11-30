@@ -19,9 +19,7 @@ async def get_expenses(
     page: int = 0,
     order: bool = True,
 ):
-    return await expenses_repository.get_expenses(
-        session, current_user_uuid, page, order
-    )
+    return await expenses_repository.get_expenses(session, current_user_uuid, page, order)
 
 
 @router.get("/categories", status_code=200)
@@ -70,6 +68,4 @@ async def search(
     current_user_uuid: str = Depends(get_user_from_token),
     session: AsyncSession = Depends(get_session),
 ):
-    return await expenses_repository.search_expense(
-        title, year, month, current_user_uuid, session
-    )
+    return await expenses_repository.search_expense(title, year, month, current_user_uuid, session)

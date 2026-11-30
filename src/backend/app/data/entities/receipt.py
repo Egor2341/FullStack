@@ -1,9 +1,8 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy.orm import Mapped, relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, ForeignKey
-from sqlalchemy.testing.schema import mapped_column
 
 from data.init_bd import Base
 
@@ -11,9 +10,7 @@ from data.init_bd import Base
 class Receipt(Base):
     __tablename__ = "receipts"
 
-    uuid: Mapped[str] = mapped_column(
-        primary_key=True, default=lambda: str(uuid.uuid4()), index=True
-    )
+    uuid: Mapped[str] = mapped_column(primary_key=True, default=lambda: str(uuid.uuid4()), index=True)
     object_name: Mapped[str] = mapped_column(String(128))
     original_name: Mapped[str] = mapped_column(String(128))
     content_type: Mapped[str] = mapped_column(String(128))

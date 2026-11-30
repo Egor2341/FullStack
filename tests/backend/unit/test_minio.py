@@ -113,6 +113,19 @@ def test_get_presigned_url():
     mock_client.presigned_get_object.assert_called_once()
 
 
+def test_get_presigned_url_uses_public_client():
+    internal_client = MagicMock()
+    public_client = MagicMock()
+    public_client.presigned_get_object.return_value = "http://public-url"
+    service = MinioService(internal_client, "test-bucket", public_client)
+
+    url = service.get_presigned_url("file.txt")
+
+    assert url == "http://public-url"
+    public_client.presigned_get_object.assert_called_once()
+    internal_client.presigned_get_object.assert_not_called()
+
+
 async def test_delete():
     mock_client = MagicMock()
 

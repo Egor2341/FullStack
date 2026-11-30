@@ -49,6 +49,4 @@ async def get_stat(
     _: Annotated[str, Depends(RoleChecker(allowed_roles=["admin"]))],
     session: AsyncSession = Depends(get_session),
 ):
-    return await user_repository.get_statistics(
-        session, type_data, type_value, year, month
-    )
+    return await user_repository.get_statistics(session, type_data, type_value, year, month)

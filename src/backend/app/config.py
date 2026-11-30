@@ -14,9 +14,12 @@ class Settings(BaseSettings):
     jwt_secret_key: str = "change_me"
 
     minio_endpoint: str = "localhost:9000"
+    minio_public_endpoint: str = "localhost:9000"
     minio_user: str = "minioadmin"
     minio_password: str = "minioadmin"
     minio_secure: bool = False
+    minio_public_secure: bool = False
+    minio_region: str = "us-east-1"
     minio_bucket: str = "receipts"
 
     alpha_vantage_api_key: str = ""
