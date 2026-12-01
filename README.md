@@ -89,7 +89,7 @@ Treasury — full-stack веб-приложение для персональн�
 
 - Docker Engine 28.0.1 или совместимая версия;
 - Docker Compose 2.33.1 или совместимая версия;
-- свободные порты `5432`, `8000`, `8080`, `9000` и `9001`.
+- свободные порты `8000`, `8080`, `9000` и `9001`.
 
 ### Запуск
 
@@ -109,7 +109,7 @@ Compose содержит безопасные для локальной демо
 - проверка API: <http://localhost:8000/health>;
 - консоль объектного хранилища: <http://localhost:9001>.
 
-При старте backend автоматически ожидает PostgreSQL и применяет миграции Alembic. Остановить стек можно командой `docker compose down`. Команда `docker compose down -v` дополнительно удаляет локальные данные PostgreSQL и объектного хранилища.
+Compose описывает ровно два сервиса. `app` собирает frontend и backend из текущих исходников, затем в одном контейнере запускает Nginx, FastAPI, PostgreSQL и S3-совместимое хранилище; при старте автоматически применяются миграции Alembic. Остановить приложение можно командой `docker compose down`. Команда `docker compose down -v` дополнительно удаляет локальные данные PostgreSQL и объектного хранилища.
 
 > Миграция создаёт демонстрационную учётную запись `admin@treasury.com` с паролем `pass1234`. Она предназначена только для локальной разработки и должна быть заменена перед публичным развёртыванием.
 
@@ -118,17 +118,18 @@ Compose содержит безопасные для локальной демо
 Из чистой копии репозитория все проверки запускаются одной командой через тот же `docker-compose.yaml`; локальные Node.js и Python не требуются:
 
 ```powershell
-docker compose --profile tests run --build --rm tests
+docker compose run --build --rm tests
 ```
 
-Агрегирующий сервис ожидает успешного завершения `frontend-tests` и `backend-tests`. Первый выполняет frontend lint, 31 тест и production build. Второй выполняет Black, Flake8 и 38 backend unit/integration тестов; для Testcontainers ему передаётся Docker socket. При необходимости наборы можно запустить отдельно:
+Одноразовый сервис `tests` содержит исходники, тесты, Node.js-, Python-зависимости и средства их запуска. Он последовательно выполняет Black, Flake8, 38 backend unit/integration тестов, frontend lint, 31 frontend-тест и production build. Для backend integration-тестов контейнеру передаётся Docker socket.
+
+При необходимости отдельный backend-файл можно запустить через тот же сервис:
 
 ```powershell
-docker compose --profile tests run --build --rm frontend-tests
-docker compose --profile tests run --build --rm backend-tests
+docker compose run --build --rm tests python -m pytest -c src/backend/pytest.ini tests/backend/integration/test_category.py -v
 ```
 
-Агрегирующий контейнер удаляется параметром `--rm`; логи и коды завершения двух наборов доступны командами `docker compose logs frontend-tests backend-tests` и `docker compose --profile tests ps -a`. Остановленные тестовые контейнеры удаляются командой `docker compose rm -f frontend-tests backend-tests`. Остановить приложение без удаления данных можно командой `docker compose down`.
+Тестовый контейнер удаляется параметром `--rm`; успешный прогон завершается с кодом `0`, ошибка любой проверки возвращает ненулевой код.
 
 ## Локальная разработка
 

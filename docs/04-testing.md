@@ -15,13 +15,13 @@ docker compose up --build
 Полный автоматический прогон:
 
 ```powershell
-docker compose --profile tests run --build --rm tests
+docker compose run --build --rm tests
 ```
 
 Только один backend-файл:
 
 ```powershell
-docker compose --profile tests run --build --rm backend-tests python -m pytest -c src/backend/pytest.ini <путь-к-файлу> -v
+docker compose run --build --rm tests python -m pytest -c src/backend/pytest.ini <путь-к-файлу> -v
 ```
 
 Остановить приложение после ручной проверки:

@@ -12,7 +12,7 @@
 4. Полные проверки выполнены внутри контейнеров без локальных Node.js- и Python-зависимостей:
 
 ```powershell
-docker compose --profile tests run --build --rm tests
+docker compose run --build --rm tests
 ```
 
 ## Результаты по требованиям
