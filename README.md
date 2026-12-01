@@ -91,21 +91,15 @@ Treasury — full-stack веб-приложение для персональн�
 
 ### Запуск
 
-1. Создайте локальный файл окружения:
+Из чистой копии репозитория демонстрационная версия собирается и запускается одной командой:
 
-   ```powershell
-   Copy-Item .env.example .env
-   ```
+```powershell
+docker compose up --build
+```
 
-2. Задайте в `.env` безопасные значения `DB_PASSWORD`, `JWT_SECRET_KEY` и `MINIO_PASSWORD`. Для получения курсов валют добавьте `ALPHA_VANTAGE_API_KEY`.
+Откройте приложение: <http://localhost:8080/welcome>.
 
-3. Соберите и запустите сервисы:
-
-   ```powershell
-   docker compose up --build
-   ```
-
-4. Откройте приложение: <http://localhost:8080/welcome>.
+Compose содержит безопасные для локальной демонстрации значения по умолчанию, поэтому `.env` не обязателен. Для недемонстрационного окружения создайте его из `.env.example` и обязательно замените `DB_PASSWORD`, `JWT_SECRET_KEY` и `MINIO_PASSWORD`; для курсов валют добавьте `ALPHA_VANTAGE_API_KEY`.
 
 После запуска также доступны:
 
