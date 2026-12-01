@@ -1,9 +1,13 @@
+from datetime import datetime
+from decimal import Decimal
+
 import pytest
 from sqlalchemy import select
 
 from data.entities.category import Category
+from data.entities.expense import Expense
 from data.entities.user import User
-from tests.backend.conftest import create_test_token
+from tests.backend.conftest import create_test_token, test_user
 
 test_category_dto = {"name": "Rent", "type": "expenses"}
 
@@ -36,6 +40,47 @@ async def test_get_categories(client):
     expenses = response.json()["expenses"]
     assert test_category_dto["name"] in expenses
     assert len(expenses) == 1
+
+
+@pytest.mark.asyncio
+async def test_edit_and_delete_own_category_with_related_expense(client, db_session):
+    token = create_test_token(["user"])
+    headers = {"Authorization": f"Bearer {token}"}
+    create_response = await client.post("/categories", json=test_category_dto, headers=headers)
+    assert create_response.status_code == 201
+
+    category = await db_session.scalar(
+        select(Category).where(
+            Category.user_uuid == test_user["uuid"],
+            Category.name == test_category_dto["name"],
+        )
+    )
+    db_session.add(
+        Expense(
+            user_uuid=test_user["uuid"],
+            name=category.name,
+            value=Decimal("100.00"),
+            month=datetime.now().month,
+            year=datetime.now().year,
+        )
+    )
+    await db_session.commit()
+
+    edit_response = await client.patch(
+        "/categories",
+        json={"uuid": category.uuid, "name": "Housing"},
+        headers=headers,
+    )
+    assert edit_response.status_code == 200
+    await db_session.refresh(category)
+    expense = await db_session.scalar(select(Expense).where(Expense.user_uuid == test_user["uuid"]))
+    assert category.name == "Housing"
+    assert expense.name == "Housing"
+
+    delete_response = await client.delete("/categories", params={"uuid": category.uuid}, headers=headers)
+    assert delete_response.status_code == 200
+    assert await db_session.scalar(select(Category).where(Category.uuid == category.uuid)) is None
+    assert await db_session.scalar(select(Expense).where(Expense.user_uuid == test_user["uuid"])) is None
 
 
 @pytest.mark.asyncio

@@ -39,7 +39,12 @@ export const CategoriesPage = () => {
     return <div style={{ color: "red" }}>{error}</div>
   }
 
-  const addCategoryLogic = async (name: string, type: "expenses" | "incomes", page: number, order: boolean) => {
+  const addCategoryLogic = async (
+    name: string,
+    type: "expenses" | "incomes",
+    page: number,
+    order: boolean
+  ): Promise<boolean> => {
     setErrorLabel("")
     if (name) {
       try {
@@ -48,6 +53,7 @@ export const CategoriesPage = () => {
           setIcategory("")
         })
         fetchOneType(type === "expenses" ? "e" : "i", page, order)
+        return true
       } catch (err) {
         if (err instanceof Error) {
           if (err.message.includes("422")) {
@@ -57,9 +63,11 @@ export const CategoriesPage = () => {
           setErrorLabel("Ошибка при попытке добавить категорию")
         }
         console.log("Error:", err)
+        return false
       }
     } else {
       setErrorLabel("Нельзя добавить пустое значение")
+      return false
     }
   }
 
@@ -93,8 +101,9 @@ export const CategoriesPage = () => {
               <button
                 className={styles.left_btn}
                 onClick={async () => {
-                  await addCategoryLogic(ecategory, "expenses", pageE, orderE)
-                  setECount(eCount + 1)
+                  if (await addCategoryLogic(ecategory, "expenses", pageE, orderE)) {
+                    setECount(eCount + 1)
+                  }
                 }}
               >
                 Добавить
@@ -191,8 +200,9 @@ export const CategoriesPage = () => {
               <button
                 className={styles.right_btn}
                 onClick={async () => {
-                  await addCategoryLogic(icategory, "incomes", pageI, orderI)
-                  setICount(iCount + 1)
+                  if (await addCategoryLogic(icategory, "incomes", pageI, orderI)) {
+                    setICount(iCount + 1)
+                  }
                 }}
               >
                 Добавить

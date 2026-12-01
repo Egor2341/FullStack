@@ -40,7 +40,7 @@ export const RegisterPage = () => {
             Email
           </label>
           <input
-            type="text"
+            type="password"
             value={data.email}
             onChange={(e) => setData({ ...data, email: e.target.value })}
             id="email"
@@ -52,7 +52,7 @@ export const RegisterPage = () => {
             Пароль
           </label>
           <input
-            type="text"
+            type="password"
             value={data.password}
             onChange={(e) => setData({ ...data, password: e.target.value })}
             id="password"
