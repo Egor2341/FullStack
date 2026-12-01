@@ -65,7 +65,9 @@ Treasury — full-stack веб-приложение для персональн�
 │   │   ├── *.puml
 │   │   └── *.png
 │   ├── 00-project.md
-│   └── 01-requirements.md
+│   ├── 01-requirements.md
+│   ├── 02-validation.md
+│   └── 03-architecture.md
 ├── src/
 │   ├── backend/
 │   │   └── app/

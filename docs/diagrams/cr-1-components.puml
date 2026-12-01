@@ -1,0 +1,62 @@
+@startuml cr-1-components
+!pragma layout smetana
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam ArrowColor #374151
+skinparam component {
+  BackgroundColor #F3F4F6
+  BorderColor #374151
+}
+top to bottom direction
+title CR-1 — путь запроса административной статистики
+
+actor "Администратор" as Admin
+
+rectangle "Frontend (React)" as Frontend {
+  component "Маршрутизация и доступ\nApp.tsx: /admin/expenses,\n/admin/incomes\nProtectedRoute" as Routes
+
+  component "Страницы статистики\nAdminExpencesPage\nAdminIncomesPage\nfetchSearch()" as Pages #FFE5E5
+
+  component "Проверка параметров\nпоказатель → год → месяц\n[CR-1: ДОБАВИТЬ]" as Validation #FFD6D6
+
+  component "API-клиент\nstatService.getStat()" as StatService
+  component "HTTP и Bearer JWT\naxiosInstance" as Axios
+}
+
+rectangle "Backend (FastAPI)" as Backend {
+  component "GET /api/admin/stat\nadmin.get_stat()" as Router
+  component "Авторизация\nRoleChecker(['admin'])" as Security
+  component "Расчёт статистики\nuser_repository.get_statistics()" as Repository
+  component "Ответ\nStat {count, value}" as StatDto
+}
+
+database "PostgreSQL\nusers + expenses/incomes" as DB
+
+component "Компонентные тесты\nAdminExpencesPage.test.tsx\nAdminIncomesPage.test.tsx\n[CR-1: ДОБАВИТЬ]" as Tests #FFE5E5
+component "Регрессионный тест\ntest_user_repository.py" as Regression
+
+Admin --> Routes : открыть страницу
+Routes --> Pages : разрешена роль admin
+Pages --> Validation : «Найти» + значения формы
+Validation -[#C62828]-> Pages : неполный ввод:\nточное сообщение,\nHTTP-запроса нет
+Validation --> StatService : параметры корректны
+StatService --> Axios : GET + query params
+Axios --> Router : /api/admin/stat
+Router --> Security : проверить JWT и роль
+Router --> Repository : type_data, type_value,\nyear, month
+Repository --> DB : SELECT пользователей\nс расходами/доходами
+DB --> Repository : записи
+Repository --> StatDto : count, value
+StatDto --> Pages : JSON через Router,\nAxios и StatService
+Pages --> Admin : результат или сообщение
+
+Tests ..> Pages : проверяет UI и mock getStat
+Regression ..> Repository : результат 0\nдля пустой выборки
+
+legend bottom
+  |= Цвет |= Значение |
+  |<#FFE5E5> красный | требуется изменение или новый тест по CR-1 |
+  |<#F3F4F6> серый | задействовано, контракт не меняется |
+endlegend
+@enduml
