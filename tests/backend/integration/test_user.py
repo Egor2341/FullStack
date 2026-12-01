@@ -47,6 +47,7 @@ async def test_register_login_and_reject_wrong_password(client):
     assert login_response.status_code == 200
     body = login_response.json()
     assert body["token_type"] == "bearer"
+    assert body["refresh_token"]
     payload = jwt.decode(body["access_token"], SECRET_KEY, algorithms=[ALGORITHM])
     assert payload["roles"] == ["user"]
     assert payload["sub"]

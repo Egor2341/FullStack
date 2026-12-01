@@ -57,5 +57,5 @@ docker compose --profile tests run --build --rm tests
 
 ## Итог полного прогона
 
-- frontend: ESLint, **30 тестов**, production build — успешно;
+- frontend: ESLint, **31 тест**, production build — успешно;
 - backend: Black, Flake8, **38 unit/integration тестов** — успешно.

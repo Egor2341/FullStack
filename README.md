@@ -121,7 +121,7 @@ Compose содержит безопасные для локальной демо
 docker compose --profile tests run --build --rm tests
 ```
 
-Агрегирующий сервис ожидает успешного завершения `frontend-tests` и `backend-tests`. Первый выполняет frontend lint, 30 тестов и production build. Второй выполняет Black, Flake8 и 38 backend unit/integration тестов; для Testcontainers ему передаётся Docker socket. При необходимости наборы можно запустить отдельно:
+Агрегирующий сервис ожидает успешного завершения `frontend-tests` и `backend-tests`. Первый выполняет frontend lint, 31 тест и production build. Второй выполняет Black, Flake8 и 38 backend unit/integration тестов; для Testcontainers ему передаётся Docker socket. При необходимости наборы можно запустить отдельно:
 
 ```powershell
 docker compose --profile tests run --build --rm frontend-tests
