@@ -38,8 +38,9 @@ services:
 
   backend:
     build:
-      context: ./src/backend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: src/backend/Dockerfile
+      target: runtime
     environment:
       DB_HOST: ${DB_HOST:-postgres}
       DB_PORT: ${DB_PORT:-5432}
@@ -81,8 +82,9 @@ services:
 
   frontend:
     build:
-      context: ./src/frontend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: src/frontend/Dockerfile
+      target: runtime
       args:
         VITE_BASE_API_URL: /api
     depends_on:
@@ -97,6 +99,37 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+
+  frontend-tests:
+    profiles: ["tests"]
+    build:
+      context: .
+      dockerfile: src/frontend/Dockerfile
+      target: test
+
+  backend-tests:
+    profiles: ["tests"]
+    build:
+      context: .
+      dockerfile: src/backend/Dockerfile
+      target: test
+    environment:
+      TESTCONTAINERS_RYUK_DISABLED: "true"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  tests:
+    profiles: ["tests"]
+    build:
+      context: .
+      dockerfile: src/frontend/Dockerfile
+      target: test
+    depends_on:
+      frontend-tests:
+        condition: service_completed_successfully
+      backend-tests:
+        condition: service_completed_successfully
+    command: ["sh", "-c", "echo 'All containerized checks passed'"]
 
 volumes:
   postgres_data:

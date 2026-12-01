@@ -86,7 +86,7 @@ Treasury организован как монорепозиторий клиен
 | `docs/03-architecture.md` | Архитектурный путь CR-1, задействованные компоненты и точки изменения |
 | `docs/diagrams/` | Исходники PlantUML и PNG-экспорт моделей системы |
 | `.github/workflows/` | Непрерывная интеграция и публикация Docker-образов |
-| `docker-compose.yml` | Оркестрация PostgreSQL, Silo, backend и frontend |
+| `docker-compose.yaml` | Оркестрация PostgreSQL, Silo, backend, frontend и контейнерных автотестов |
 | `.env.example` | Шаблон переменных окружения без секретов |
 | `.tool-versions` | Закреплённые версии Python и Node.js |
 | `README.md` | Описание, запуск и статус требований |
@@ -156,7 +156,7 @@ PostgreSQL содержит таблицы `users`, `roles`, `user_roles`, `cate
 
 | Механизм | Назначение |
 | --- | --- |
-| Корневой `.env` | Подстановка значений в `docker-compose.yml`; не хранится в Git |
+| Корневой `.env` | Подстановка значений в `docker-compose.yaml`; не хранится в Git |
 | `.env.example` | Документированный шаблон переменных |
 | `src/backend/app/.env` | Локальный запуск backend; читается `BaseSettings` |
 | `DB_*` | Адрес, порт, пользователь, пароль и имя PostgreSQL |
