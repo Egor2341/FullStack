@@ -1,7 +1,8 @@
 import styles from "./style.module.css"
-import { useCallback, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 import statService from "../../api/statService"
 import { Title } from "../../components/title_navigate"
+import { validateStatisticsParams } from "../../utils/statisticsValidation"
 
 
 export const AdminExpencesPage = () => {
@@ -13,32 +14,26 @@ export const AdminExpencesPage = () => {
   const [error, setError] = useState("")
   const [searchResult, setSearchResult] = useState("")
   const [errorLabel, setErrorLabel] = useState<string>("")
-  const [isSearch, setSearch] = useState<boolean>(false)
-
-
   useEffect(() => {
     fetchItems()
   }, [])
 
-  const fetchSearch = useCallback(async () => {
+  const fetchSearch = async () => {
+    const validationError = validateStatisticsParams(infoType, year, month)
+    if (validationError) {
+      setErrorLabel(validationError)
+      return
+    }
+
     setErrorLabel("")
     try {
-      const res = await statService.getStat("e", infoType, year, month).then((v) => {
-        setSearch(false)
-        return v
-      })
+      const res = await statService.getStat("e", infoType, year, month)
       setSearchResult(`Результат: ${res.value}, количество пользователей: ${res.count}`)
     } catch (err) {
       setErrorLabel("Поиск не удался")
       console.log("Error:", err)
     }
-  }, [infoType, year, month])
-
-  useEffect(() => {
-    if (isSearch) {
-      fetchSearch()
-    }
-  }, [isSearch, fetchSearch])
+  }
 
   const fetchItems = async () => {
     try {
@@ -69,8 +64,13 @@ export const AdminExpencesPage = () => {
           <div className={styles.search}>
             <h1 className={styles.text_center}>Сумма или среднее</h1>
 
-            <select className={styles.category_list} onChange={(e) => setInfoType(e.target.value)}>
-              <option>Выберите</option>
+            <select
+              aria-label="Показатель"
+              className={styles.category_list}
+              value={infoType}
+              onChange={(e) => setInfoType(e.target.value)}
+            >
+              <option value="">Выберите</option>
               <option>Сумма</option>
               <option>Среднее</option>
             </select>
@@ -78,8 +78,13 @@ export const AdminExpencesPage = () => {
             <h1>Период</h1>
             <div className={styles.period}>
               <div className={styles.periodpart}>
-                <select className={styles.list} onChange={(e) => setYear(Number(e.target.value))}>
-                  <option>Год</option>
+                <select
+                  aria-label="Год"
+                  className={styles.list}
+                  value={year || ""}
+                  onChange={(e) => setYear(Number(e.target.value))}
+                >
+                  <option value="">Год</option>
                   {Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - i).map((item, index) => (
                     <option key={index} value={item}>
                       {item}
@@ -89,13 +94,15 @@ export const AdminExpencesPage = () => {
               </div>
               <div>
                 <select
+                  aria-label="Месяц"
                   name="selectedCategory"
                   className={styles.list}
+                  value={month}
                   onChange={(e) => {
                     setMonth(e.target.value)
                   }}
                 >
-                  <option>Месяц</option>
+                  <option value="">Месяц</option>
                   {[
                     "Все",
                     "Январь",
@@ -118,7 +125,7 @@ export const AdminExpencesPage = () => {
                 </select>
               </div>
             </div>
-            <button className={styles.btn} onClick={() => setSearch(true)}>
+            <button className={styles.btn} onClick={fetchSearch}>
               Найти
             </button>
             
