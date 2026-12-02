@@ -72,14 +72,26 @@ export const BudgetsPage = () => {
   }, [fetchBudgets])
 
   useEffect(() => {
-    if (budgets.real.length > 0 && budgets.theory.length > 0) {
+    if (budgets.real.length > 0) {
       setReal(budgets.real)
-      setTheory(budgets.theory)
-      setCurReal(budgets.real[0])
-      setCurTheory(budgets.theory[0])
-      setTheoryValue(budgets.theory[0].value)
+      const currentReal = budgets.real.find(
+        (budget) => budget.month === monthNames[new Date().getMonth()] && budget.year === new Date().getFullYear()
+      )
+      if (currentReal) {
+        setCurReal(currentReal)
+      }
     }
-  }, [budgets])
+    if (budgets.theory.length > 0) {
+      setTheory(budgets.theory)
+      const currentTheory = budgets.theory.find(
+        (budget) => budget.month === monthNames[new Date().getMonth()] && budget.year === new Date().getFullYear()
+      )
+      if (currentTheory) {
+        setCurTheory(currentTheory)
+        setTheoryValue(currentTheory.value)
+      }
+    }
+  }, [budgets, monthNames])
 
   const search = useCallback(
     async (type: budgetType) => {
@@ -124,7 +136,10 @@ export const BudgetsPage = () => {
           year: new Date().getFullYear(),
           value: parseFloat(theoryValue),
         })
-        .then(() => setUpdate(false))
+        .then(async () => {
+          setBudgets(await budgetService.getBudgets())
+          setUpdate(false)
+        })
     } catch (err) {
       setErrorLabel("Не удалось изменить значение")
       console.log(err)
@@ -175,7 +190,7 @@ export const BudgetsPage = () => {
               </button>
             </div>
             <div className={styles.scroll}>
-              {real.slice(1).map((item, index) => (
+              {real.map((item, index) => (
                 <div key={index} className={styles.category}>
                   <h2>{item.month + " " + item.year}</h2>
                   <h2>{item.value}</h2>
@@ -223,7 +238,7 @@ export const BudgetsPage = () => {
               </button>
             </div>
             <div className={styles.scroll}>
-              {theory.slice(1).map((item, index) => (
+              {theory.map((item, index) => (
                 <div key={index} className={styles.category}>
                   <h2>{item.month + " " + item.year}</h2>
                   <h2>{item.value}</h2>

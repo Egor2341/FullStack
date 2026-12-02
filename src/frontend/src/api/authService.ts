@@ -66,10 +66,12 @@ class AuthService {
     );
 }
 
-  logout(){
+  logout(redirect: (path: string) => void = (path) => {
+    window.location.href = path
+  }){
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
-    window.location.href = "/welcome"
+    redirect("/welcome")
   }
 
   isAuthenticated(): boolean {

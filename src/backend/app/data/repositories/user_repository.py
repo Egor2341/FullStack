@@ -158,9 +158,12 @@ async def get_statistics(session: AsyncSession, type_data: str, type_value: str,
             ]
         )
 
+    values = [user_values for user_values in values if user_values]
+    total = sum([sum(user_values, Decimal(0)) for user_values in values], Decimal(0))
+
     if type_value == "Сумма" or not values:
-        value = sum([sum(v, Decimal(0)) for v in values], Decimal(0))
+        value = total
     else:
-        value = sum([sum(v, Decimal(0)) for v in values], Decimal(0)) / len(values)
+        value = total / len(values)
 
     return Stat(count=len(values), value=value)

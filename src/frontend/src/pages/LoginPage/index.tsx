@@ -43,7 +43,7 @@ export const LoginPage = () => {
             Email
           </label>
           <input
-            type="text"
+            type="password"
             value={credentials.email}
             onChange={(e) => setCredentials({ ...credentials, email: e.target.value })}
             id="email"

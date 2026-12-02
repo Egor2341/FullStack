@@ -8,6 +8,48 @@ from tests.backend.conftest import create_test_token, test_user
 
 
 @pytest.mark.asyncio
+async def test_upload_list_download_and_delete_own_receipt(client, db_session, minio_service):
+    token = create_test_token(["user"])
+    headers = {"Authorization": f"Bearer {token}"}
+
+    upload_response = await client.post(
+        "/receipts",
+        files={"file": ("receipt.jpg", b"receipt-content", "image/jpeg")},
+        headers=headers,
+    )
+    assert upload_response.status_code == 201
+    receipt = await db_session.scalar(select(Receipt).where(Receipt.user_uuid == test_user["uuid"]))
+    assert receipt is not None
+    assert receipt.original_name == "receipt.jpg"
+    minio_service.upload.assert_awaited_once()
+
+    list_response = await client.get("/receipts/init", headers=headers)
+    assert list_response.status_code == 200
+    assert list_response.json() == {
+        "receipts": [{"uuid": receipt.uuid, "name": "receipt.jpg"}],
+        "count": 1,
+    }
+
+    download_response = await client.get(
+        "/receipts/download",
+        params={"uuid": receipt.uuid},
+        headers=headers,
+    )
+    assert download_response.status_code == 200
+    assert download_response.json() == {"url": "http://minio.test/receipt"}
+    minio_service.get_presigned_url.assert_called_once_with(receipt.object_name)
+
+    delete_response = await client.delete(
+        "/receipts",
+        params={"uuid": receipt.uuid},
+        headers=headers,
+    )
+    assert delete_response.status_code == 204
+    assert await db_session.scalar(select(Receipt).where(Receipt.uuid == receipt.uuid)) is None
+    minio_service.delete.assert_awaited_once_with(receipt.object_name)
+
+
+@pytest.mark.asyncio
 async def test_another_users_receipt_is_not_accessible(client, db_session, minio_service):
     foreign_user_uuid = "foreign-receipt-user"
     foreign_receipt_uuid = "foreign-receipt"

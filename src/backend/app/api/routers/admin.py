@@ -1,5 +1,5 @@
-from fastapi import APIRouter, Depends
-from typing import Annotated
+from fastapi import APIRouter, Depends, Query
+from typing import Annotated, Literal
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -42,10 +42,24 @@ async def get_users(
 
 @router.get("/stat", status_code=200)
 async def get_stat(
-    type_data: str,
-    type_value: str,
-    year: int,
-    month: str,
+    type_data: Literal["e", "i"],
+    type_value: Literal["Сумма", "Среднее"],
+    year: Annotated[int, Query(ge=1)],
+    month: Literal[
+        "Все",
+        "Январь",
+        "Февраль",
+        "Март",
+        "Апрель",
+        "Май",
+        "Июнь",
+        "Июль",
+        "Август",
+        "Сентябрь",
+        "Октябрь",
+        "Ноябрь",
+        "Декабрь",
+    ],
     _: Annotated[str, Depends(RoleChecker(allowed_roles=["admin"]))],
     session: AsyncSession = Depends(get_session),
 ):

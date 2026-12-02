@@ -6,6 +6,7 @@ import pytest_asyncio
 from sqlalchemy import select
 
 from data.entities.expense import Expense
+from data.entities.user import User
 from data.repositories.category_repository import add_category
 from models.categories.category import CategoryDto
 from tests.backend.conftest import create_test_token, test_user
@@ -117,3 +118,56 @@ async def test_search_expenses(client, create_category):
     )
     assert response.status_code == 200
     assert response.json()["value"] == "1200.05"
+
+
+@pytest.mark.asyncio
+async def test_edit_delete_and_user_isolation(client, db_session, create_category):
+    foreign_user_uuid = "foreign-expense-user"
+    db_session.add_all(
+        [
+            User(
+                uuid=foreign_user_uuid,
+                email="foreign.expense@example.com",
+                password="not-used",
+            ),
+            Expense(
+                user_uuid=foreign_user_uuid,
+                name="Private expense",
+                value=Decimal("999.00"),
+                month=datetime.now().month,
+                year=datetime.now().year,
+            ),
+        ]
+    )
+    await db_session.commit()
+
+    token = create_test_token(["user"])
+    headers = {"Authorization": f"Bearer {token}"}
+    create_response = await client.post("/expenses", json=test_expense, headers=headers)
+    assert create_response.status_code == 201
+
+    edit_response = await client.patch(
+        "/expenses",
+        json={"name": test_expense["name"], "value": 1250.25},
+        headers=headers,
+    )
+    assert edit_response.status_code == 200
+    edited = await db_session.scalar(
+        select(Expense).where(
+            Expense.user_uuid == test_user["uuid"],
+            Expense.name == test_expense["name"],
+        )
+    )
+    assert edited.value == Decimal("1250.25")
+
+    list_response = await client.get("/expenses", headers=headers)
+    assert list_response.json()["items"] == [{"name": "Fuel", "value": "1250.25"}]
+
+    delete_response = await client.delete(
+        "/expenses",
+        params={"title": test_expense["name"]},
+        headers=headers,
+    )
+    assert delete_response.status_code == 200
+    assert await db_session.scalar(select(Expense).where(Expense.uuid == edited.uuid)) is None
+    assert await db_session.scalar(select(Expense).where(Expense.user_uuid == foreign_user_uuid)) is not None

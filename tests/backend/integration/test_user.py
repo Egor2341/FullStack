@@ -1,7 +1,11 @@
 import pytest
+import jwt
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 
 from data.entities.role import Role
+from data.entities.user import User
+from services.security import ALGORITHM, SECRET_KEY
 from tests.backend.conftest import create_test_token
 
 test_user_data = {"email": "test@example.com", "password": "password123"}
@@ -29,6 +33,31 @@ async def test_create_user(client):
 async def test_create_invalid_user(client):
     response = await client.post("/auth/register", json={"email": "1231231", "password": "123123123"})
     assert response.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_register_login_and_reject_wrong_password(client):
+    register_response = await client.post("/auth/register", json=test_user_data)
+    assert register_response.status_code == 201
+
+    login_response = await client.post(
+        "/auth/login",
+        data={"username": test_user_data["email"], "password": test_user_data["password"]},
+    )
+    assert login_response.status_code == 200
+    body = login_response.json()
+    assert body["token_type"] == "bearer"
+    assert body["refresh_token"]
+    payload = jwt.decode(body["access_token"], SECRET_KEY, algorithms=[ALGORITHM])
+    assert payload["roles"] == ["user"]
+    assert payload["sub"]
+
+    invalid_response = await client.post(
+        "/auth/login",
+        data={"username": test_user_data["email"], "password": "wrong123"},
+    )
+    assert invalid_response.status_code == 422
+    assert invalid_response.json() == {"detail": "User not exist"}
 
 
 @pytest.mark.asyncio
@@ -65,3 +94,41 @@ async def test_delete_admin(client):
     )
 
     assert response.status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_admin_role_lifecycle_protection_and_access_control(client, db_session):
+    create_response = await client.post("/auth/register", json=test_user_data)
+    assert create_response.status_code == 201
+
+    user_headers = {"Authorization": f"Bearer {create_test_token(['user'])}"}
+    forbidden_response = await client.get("/admin/users", headers=user_headers)
+    assert forbidden_response.status_code == 403
+
+    admin_headers = {"Authorization": f"Bearer {create_test_token(['admin'])}"}
+    add_response = await client.post(
+        "/admin/add",
+        json={"email": test_user_data["email"]},
+        headers=admin_headers,
+    )
+    assert add_response.status_code == 200
+    user = await db_session.scalar(
+        select(User).options(selectinload(User.roles)).where(User.email == test_user_data["email"])
+    )
+    assert {role.name for role in user.roles} == {"user", "admin"}
+
+    delete_response = await client.post(
+        "/admin/delete",
+        json={"email": test_user_data["email"]},
+        headers=admin_headers,
+    )
+    assert delete_response.status_code == 200
+    await db_session.refresh(user, attribute_names=["roles"])
+    assert [role.name for role in user.roles] == ["user"]
+
+    protected_response = await client.post(
+        "/admin/delete",
+        json={"email": "admin@treasury.com"},
+        headers=admin_headers,
+    )
+    assert protected_response.status_code == 403

@@ -35,6 +35,18 @@ async def add_category(session: AsyncSession, data: CategoryDto, user_uuid: str)
 
 async def update_category(session: AsyncSession, data: EditDto, user_uuid: str):
     result = await session.execute(
+        select(Category).where(
+            Category.uuid == data.uuid,
+            Category.user_uuid == user_uuid,
+        )
+    )
+    category = result.scalar_one_or_none()
+    if category is None:
+        raise ResourceNotFoundError("This category does not exist")
+
+    old_name = category.name
+    related_entity = Expense if category.type == "expenses" else Income
+    await session.execute(
         update(Category)
         .where(
             Category.uuid == data.uuid,
@@ -42,8 +54,14 @@ async def update_category(session: AsyncSession, data: EditDto, user_uuid: str):
         )
         .values(name=data.name)
     )
-    if result.rowcount == 0:
-        raise ResourceNotFoundError("This category does not exist")
+    await session.execute(
+        update(related_entity)
+        .where(
+            related_entity.user_uuid == user_uuid,
+            related_entity.name == old_name,
+        )
+        .values(name=data.name)
+    )
 
 
 async def get_all_categories(session: AsyncSession, user_uuid: str) -> ListCategories:

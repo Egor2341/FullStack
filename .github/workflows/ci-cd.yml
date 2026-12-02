@@ -42,7 +42,7 @@ jobs:
         run: npm run build
 
       - name: Docker build (frontend)
-        run: docker build -t treasury-frontend:ci .
+        run: docker build --target runtime -f Dockerfile -t treasury-frontend:ci ../..
 
   backend:
     name: Backend (lint, test, build)
@@ -69,11 +69,11 @@ jobs:
       - name: Lint (flake8)
         run: python -m flake8 --config src/backend/.flake8 src/backend/app
 
-      - name: Test
-        run: python -m pytest -c src/backend/pytest.ini -q tests/backend/unit tests/backend/integration
+      - name: Test (same Compose command as local)
+        run: docker compose run --build --rm -T tests
 
       - name: Docker build (backend)
-        run: docker build -t treasury-backend:ci src/backend
+        run: docker build --target runtime -f src/backend/Dockerfile -t treasury-backend:ci .
 
   deploy:
     name: Build & Push Docker Images

@@ -1,4 +1,5 @@
 import pytest
+from datetime import timedelta
 from unittest.mock import MagicMock, AsyncMock
 
 from minio import S3Error
@@ -110,7 +111,11 @@ def test_get_presigned_url():
     url = service.get_presigned_url("file.txt")
 
     assert url == "http://url"
-    mock_client.presigned_get_object.assert_called_once()
+    mock_client.presigned_get_object.assert_called_once_with(
+        "test-bucket",
+        "file.txt",
+        expires=timedelta(minutes=5),
+    )
 
 
 def test_get_presigned_url_uses_public_client():
