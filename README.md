@@ -93,13 +93,31 @@ Treasury — full-stack веб-приложение для персональн�
 
 ### Запуск
 
-Из чистой копии репозитория демонстрационная версия собирается и запускается одной командой:
+Все команды выполняются из корня репозитория, где находится `docker-compose.yaml`. Перед первым запуском можно проверить файл без создания контейнеров:
 
 ```powershell
-docker compose up --build
+docker compose config --quiet
 ```
 
-Откройте приложение: <http://localhost:8080/welcome>.
+Доступны два режима.
+
+**1. Автотесты задачи 1 ЛР4:**
+
+```powershell
+docker compose run --build --rm -T tests
+```
+
+Признак успеха — итоговая строка `38 passed`, самостоятельное завершение команды с кодом `0` и удаление одноразового контейнера. При ошибке pytest команда возвращает ненулевой код. Integration-тесты используют отдельный временный PostgreSQL через Testcontainers, поэтому Docker socket должен быть доступен Docker Compose; штатный том приложения тестами не используется.
+
+GitHub Actions выполняет ту же команду без `continue-on-error`: ненулевой код контейнера автоматически переводит CI-шаг и backend job в состояние failed. Отдельная дополнительная проверка ЛР4 — Black для `tests/backend/integration/test_expense.py` — сохранена.
+
+**2. Штатный запуск приложения:**
+
+```powershell
+docker compose up --build app
+```
+
+Compose собирает образы из текущих исходников, ожидает готовности PostgreSQL и S3-хранилища, применяет миграции и запускает backend и frontend. Признак успеха — сервисы `postgres`, `minio`, `backend` и `app` получают состояние `healthy`, в журнале `app` появляется `Configuration complete; ready for start up`, а адрес <http://localhost:8080/welcome> открывает приветственную страницу. Команда остаётся в foreground до нажатия `Ctrl+C`.
 
 Compose содержит безопасные для локальной демонстрации значения по умолчанию, поэтому `.env` не обязателен. Для недемонстрационного окружения создайте его из `.env.example` и обязательно замените `DB_PASSWORD`, `JWT_SECRET_KEY` и `MINIO_PASSWORD`; для курсов валют добавьте `ALPHA_VANTAGE_API_KEY`.
 
@@ -118,7 +136,7 @@ Compose содержит безопасные для локальной демо
 Из чистой копии репозитория автотесты задачи 1 ЛР4 запускаются одной командой через тот же `docker-compose.yaml`; локальный Python не требуется:
 
 ```powershell
-docker compose run --build --rm tests
+docker compose run --build --rm -T tests
 ```
 
 Одноразовый сервис `tests` выполняет команду ЛР4 `python -m pytest -c src/backend/pytest.ini -q tests/backend/unit tests/backend/integration`. Pytest выводит итоговую сводку и возвращает код `0` только при успешном прохождении всех тестов. Integration-тесты создают отдельный временный PostgreSQL-контейнер через Testcontainers, пересоздают в нём схему и удаляют его после прогона; том штатной базы приложения к `tests` не подключается.
@@ -126,7 +144,7 @@ docker compose run --build --rm tests
 При необходимости отдельный backend-файл можно запустить через тот же сервис:
 
 ```powershell
-docker compose run --build --rm tests python -m pytest -c src/backend/pytest.ini tests/backend/integration/test_category.py -v
+docker compose run --build --rm -T tests python -m pytest -c src/backend/pytest.ini tests/backend/integration/test_category.py -v
 ```
 
 Тестовый контейнер удаляется параметром `--rm`; ошибка теста или запуска возвращает ненулевой код.

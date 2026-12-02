@@ -15,13 +15,13 @@ docker compose up --build
 Автотесты задачи 1 ЛР4 (unit и integration):
 
 ```powershell
-docker compose run --build --rm tests
+docker compose run --build --rm -T tests
 ```
 
 Только один backend-файл:
 
 ```powershell
-docker compose run --build --rm tests python -m pytest -c src/backend/pytest.ini <путь-к-файлу> -v
+docker compose run --build --rm -T tests python -m pytest -c src/backend/pytest.ini <путь-к-файлу> -v
 ```
 
 Остановить приложение после ручной проверки:
