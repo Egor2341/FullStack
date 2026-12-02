@@ -57,8 +57,5 @@ COPY src/frontend/ /workspace/src/frontend/
 COPY tests/ /workspace/tests/
 RUN cd /workspace/src/frontend && npm ci
 
-COPY docker/tests-entrypoint.sh /usr/local/bin/tests-entrypoint
-RUN sed -i 's/\r$//' /usr/local/bin/tests-entrypoint && chmod +x /usr/local/bin/tests-entrypoint
-
 ENV TESTCONTAINERS_RYUK_DISABLED=true
-ENTRYPOINT ["/usr/local/bin/tests-entrypoint"]
+CMD ["python", "-m", "pytest", "-c", "src/backend/pytest.ini", "-q", "tests/backend/unit", "tests/backend/integration"]

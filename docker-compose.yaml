@@ -96,6 +96,15 @@ services:
       context: .
       dockerfile: Dockerfile
       target: tests
+    command:
+      - python
+      - -m
+      - pytest
+      - -c
+      - src/backend/pytest.ini
+      - -q
+      - tests/backend/unit
+      - tests/backend/integration
     environment:
       TESTCONTAINERS_RYUK_DISABLED: "true"
     volumes:

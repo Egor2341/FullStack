@@ -115,13 +115,13 @@ Compose содержит безопасные для локальной демо
 
 ### Контейнерные автотесты
 
-Из чистой копии репозитория все проверки запускаются одной командой через тот же `docker-compose.yaml`; локальные Node.js и Python не требуются:
+Из чистой копии репозитория автотесты задачи 1 ЛР4 запускаются одной командой через тот же `docker-compose.yaml`; локальный Python не требуется:
 
 ```powershell
 docker compose run --build --rm tests
 ```
 
-Одноразовый сервис `tests` содержит исходники, тесты, Node.js-, Python-зависимости и средства их запуска. Он последовательно выполняет Black, Flake8, 38 backend unit/integration тестов, frontend lint, 31 frontend-тест и production build. Для backend integration-тестов контейнеру передаётся Docker socket.
+Одноразовый сервис `tests` выполняет команду ЛР4 `python -m pytest -c src/backend/pytest.ini -q tests/backend/unit tests/backend/integration`. Pytest выводит итоговую сводку и возвращает код `0` только при успешном прохождении всех тестов. Integration-тесты создают отдельный временный PostgreSQL-контейнер через Testcontainers, пересоздают в нём схему и удаляют его после прогона; том штатной базы приложения к `tests` не подключается.
 
 При необходимости отдельный backend-файл можно запустить через тот же сервис:
 
@@ -129,7 +129,7 @@ docker compose run --build --rm tests
 docker compose run --build --rm tests python -m pytest -c src/backend/pytest.ini tests/backend/integration/test_category.py -v
 ```
 
-Тестовый контейнер удаляется параметром `--rm`; успешный прогон завершается с кодом `0`, ошибка любой проверки возвращает ненулевой код.
+Тестовый контейнер удаляется параметром `--rm`; ошибка теста или запуска возвращает ненулевой код.
 
 ## Локальная разработка
 

@@ -12,7 +12,7 @@ docker compose up --build
 
 Адрес приложения: <http://localhost:8080>. Для административных проверок используется демонстрационная учётная запись `admin@treasury.com` / `pass1234`.
 
-Полный автоматический прогон:
+Автотесты задачи 1 ЛР4 (unit и integration):
 
 ```powershell
 docker compose run --build --rm tests
