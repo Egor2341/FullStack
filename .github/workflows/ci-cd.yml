@@ -94,7 +94,9 @@ jobs:
       - name: Build & push frontend
         uses: docker/build-push-action@v6
         with:
-          context: ./src/frontend
+          context: .
+          file: ./src/frontend/Dockerfile
+          target: runtime
           push: true
           tags: |
             ${{ vars.DOCKERHUB_USERNAME }}/treasury-frontend:latest
@@ -103,7 +105,9 @@ jobs:
       - name: Build & push backend
         uses: docker/build-push-action@v6
         with:
-          context: ./src/backend
+          context: .
+          file: ./src/backend/Dockerfile
+          target: runtime
           push: true
           tags: |
             ${{ vars.DOCKERHUB_USERNAME }}/treasury-backend:latest
