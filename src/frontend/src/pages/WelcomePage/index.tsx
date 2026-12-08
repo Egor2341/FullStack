@@ -4,6 +4,7 @@ import { RiSafe3Line } from "react-icons/ri"
 import { CgLogIn } from "react-icons/cg"
 import style from "./style.module.css"
 import { Helmet } from "react-helmet-async"
+import dragonImage from "../../assets/Dragon.png"
 
 export const WelcomePage = () => {
   const navigate = useNavigate()
@@ -45,7 +46,7 @@ export const WelcomePage = () => {
         </div>
       </div>
       <div className={style.rightPart}>
-        <img className={style.dragon} src="/src/assets/dragon.png" alt="Черный дракон лежит на золоте" />
+        <img className={style.dragon} src={dragonImage} alt="Черный дракон лежит на золоте" />
       </div>
     </>
   )

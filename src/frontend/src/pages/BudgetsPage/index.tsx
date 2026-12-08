@@ -51,21 +51,14 @@ export const BudgetsPage = () => {
   const fetchBudgets = useCallback(async () => {
     try {
       setLoading(true)
-      await budgetService
-        .editBudget({
-          type: "real",
-          month: monthNames[new Date().getMonth()],
-          year: new Date().getFullYear(),
-          value: 0,
-        })
-        .then(async () => setBudgets(await budgetService.getBudgets()))
+      setBudgets(await budgetService.getBudgets())
     } catch (err) {
       setError("Не удалось загрузить страницу")
       console.log("Error:", err)
     } finally {
       setLoading(false)
     }
-  }, [monthNames])
+  }, [])
 
   useEffect(() => {
     fetchBudgets()

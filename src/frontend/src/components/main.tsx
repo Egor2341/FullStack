@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom"
+import authService from "../api/authService"
 import styles from "./button.module.css"
 
 export const Main = () => {
@@ -8,7 +9,7 @@ export const Main = () => {
     <button
       className={styles.btn}
       onClick={() => {
-        navigate("/main")
+        navigate(authService.hasRole("admin") ? "/admin/main" : "/main")
       }}
     >
       На главную

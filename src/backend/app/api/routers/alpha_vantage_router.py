@@ -2,12 +2,12 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends
 
-from services.alpha_vantage_service import ExchangeService
+from services.alpha_vantage_service import exchange_service
 from services.security import RoleChecker
 
 router = APIRouter(prefix="/api/info", tags=["info"])
 
-service = ExchangeService()
+service = exchange_service
 
 
 @router.get("", status_code=200)

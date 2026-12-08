@@ -7,12 +7,12 @@ from data.init_bd import get_session
 from data.repositories import category_repository
 from models.categories.category import CategoryDto
 from models.categories.edit import EditDto
-from services.alpha_vantage_service import ExchangeService
+from services.alpha_vantage_service import exchange_service
 from services.security import RoleChecker
 
 router = APIRouter(prefix="/api/categories", tags=["categories"])
 
-service = ExchangeService()
+service = exchange_service
 
 
 @router.get("/rates", status_code=200, response_model=None)
