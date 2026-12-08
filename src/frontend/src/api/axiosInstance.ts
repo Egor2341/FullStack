@@ -4,9 +4,6 @@ const API_URL = import.meta.env.VITE_BASE_API_URL
 
 const axiosInstance = axios.create({
   baseURL: API_URL,
-  headers: {
-    "Content-Type": "application/json",
-  },
 })
 
 axiosInstance.interceptors.request.use(
